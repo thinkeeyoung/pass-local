@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f1f5f3;--card:white;--ink:#152e2b;--muted:#566966;--line:#d4dfdb;--accent:#006753;--tint:#e1f4ed;--on:white}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1716;--card:#182522;--ink:#f3faf7;--muted:#aec1bb;--line:#3c504b;--accent:#91e6c6;--tint:#223e34;--on:#102b22}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+main{max-width:466px;margin:clamp(0px,5vh - 32px,60px) auto}
+header,div,section{display:flex;align-items:center;justify-content:space-between;gap:8px}
+[hidden]{display:none}
+header{padding:6px 4px 18px;font-size:19px;flex-wrap:wrap}
+img{border-radius:10px}
+small{margin-left:auto;font-size:12px;background:var(--tint);color:var(--accent);padding:5px 9px;border-radius:18px}
+article{background:var(--card);padding:clamp(14px,5vw,26px);border-radius:22px;border:1px solid var(--line);margin-bottom:10px}
+h1{font-size:25px;margin:0}
+p{color:var(--muted);font-size:13px;margin:0 0 14px;overflow-wrap:anywhere}
+article p:last-child{margin:6px 0 0;font-size:12px}
+label,summary{font-size:14px;font-weight:600}
+input,button,select{font:inherit;min-width:0;min-height:44px;color:inherit;border-radius:11px;border:0;background:transparent}
+input,.field,select,output{display:block;width:100%;background:var(--bg);border:1px solid var(--line);padding:11px;font-size:16px}
+.field{display:flex;padding:0;gap:0;margin-top:5px}
+.field input{border:0;background:transparent;flex:1}
+button,summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;padding:0 11px}
+button{flex:none}
+button:disabled{opacity:.55;cursor:default}
+button:enabled:hover,#copy,#update{background:var(--tint)}
+#go{width:100%;margin:18px 0 4px;background:var(--accent);color:var(--on);font-size:17px;min-height:50px}
+#go:hover{filter:brightness(1.1)}
+.line{min-height:39px}
+#out,output{font:16px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+#timer,#msg{font-size:13px;color:var(--accent)}
+.field+div:not(.line){margin-top:10px}
+section label{min-width:0;flex:2}
+section label:last-child{flex:1}
+output{margin-top:8px}
+summary{line-height:46px;color:var(--ink)}
+details{border-bottom:1px solid var(--line);padding:0 6px}
+select{display:inline-block;width:auto;margin:5px}
+#update{width:100%;margin-bottom:12px}
+@media(max-width:375px){#out{padding:5px}article{padding:12px}.field button{padding:0 6px}}

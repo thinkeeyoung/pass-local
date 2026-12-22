@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'"><title>本地密码计算器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#d9f3ed,#f5f8fa 55%,#e4ebfb);color:#122f38;font:16px/1.6 system-ui;min-height:100svh;display:grid;place-items:center;padding:16px}main{width:min(100%,460px);min-width:0;background:white;border-radius:24px;padding:clamp(18px,5vw,36px);box-shadow:0 22px 70px #133e4515}header,section{display:flex;align-items:center;gap:10px}header{justify-content:space-between;color:#067366;font:bold 13px monospace;letter-spacing:2px}h1{font-size:27px;margin:18px 0 0}p,details{font-size:14px;color:#536875;margin:5px 0 14px}label{display:block;margin:17px 0 6px;font-weight:600;font-size:14px}input,button{font:inherit;border-radius:12px;padding:12px;min-width:0}input{width:100%;background:#f6f9fa;border:1px solid #ceddde}button{cursor:pointer;white-space:nowrap;background:#e6f5f1;color:#05685c;border:0;font-weight:600}button:disabled{opacity:.5}#go{width:100%;background:#006f61;color:white;margin:20px 0 2px}#out{font:16px monospace}details{border-top:1px solid #e4edee;padding-top:14px;margin-bottom:0}summary{cursor:pointer}#msg{min-height:23px;color:#00685b}code{overflow-wrap:anywhere}
+</style><main><header>◈ PASS LOCAL<button id="reset">清空</button></header><h1>本地密码计算器</h1><p>只在本机计算，切到后台自动清空页面。</p>
+<label for="master">主口令</label><input id="master" type="password" autocomplete="off" placeholder="输入你的主口令" autocapitalize="off" autocorrect="off" spellcheck="false">
+<label for="salt">盐值 · 系统名|账号|版本号</label><input id="salt" placeholder="github.com|alice|1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+<button id="go" disabled>生成 20 位密码</button><label for="out">生成结果</label><input id="out" readonly type="password" autocomplete="off" placeholder="等待生成"><section style="margin-top:10px"><button id="reveal" disabled>显示</button><button id="copy" style="flex:1" disabled>复制密码</button></section><p id="msg" role="status">正在自检…</p><details><summary>计算规则与恢复方法</summary><p>主口令和盐值均按 UTF-8 原样编码，保留大小写和空格。用 PBKDF2-HMAC-SHA256 迭代 600000 次，取 15 字节转标准 Base64。请记住盐值及版本号。</p><p>测试主口令 demo，盐值 github.com|alice|1，结果 <code>ygUAbHaYS9MAIE1HuXbh</code>。</p><p>不要允许浏览器保存主口令。清空页面不会清除系统剪贴板。请仅在信任页面代码和设备时使用。</p></details></main>
+<script>
+'use strict';
+const [m,s,o,g,r,c,x,msg]=['master','salt','out','go','reveal','copy','reset','msg'].map(id=>document.getElementById(id));
+async function derive(master,salt){
+ const e=new TextEncoder();
+ const k=await crypto.subtle.importKey('raw',e.encode(master),'PBKDF2',false,['deriveBits']);
+ const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(salt),iterations:600000},k,120);
+ return btoa(String.fromCharCode(...new Uint8Array(b)));
+}
+let seq=0,timer,ready=false;
+function invalidate(){seq++;clearTimeout(timer);o.value='';o.type='password';r.textContent='显示';r.disabled=c.disabled=true;g.disabled=!ready;if(ready)msg.textContent='';}
+function wipe(){m.value=s.value='';invalidate()}
+x.onclick=wipe;window.onpagehide=wipe;document.onvisibilitychange=()=>{if(document.hidden)wipe()};
+m.oninput=s.oninput=invalidate;
+g.onclick=async()=>{invalidate();if(!m.value||!s.value){msg.textContent='请填写主口令和盐值';return}
+ const id=seq;g.disabled=true;msg.textContent='正在计算…';
+ try{const task=derive(m.value,s.value);m.value='';const result=await task;if(id!==seq)return;o.value=result;r.disabled=c.disabled=false;msg.textContent='已生成，60 秒后清空页面';timer=setTimeout(wipe,60000)}catch{if(id===seq)msg.textContent='计算失败，请检查浏览器支持'}finally{if(id===seq)g.disabled=false}};
+s.onkeydown=m.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)g.click()};
+r.onclick=()=>{o.type=o.type==='password'?'text':'password';r.textContent=o.type==='password'?'显示':'隐藏'};
+c.onclick=async()=>{try{await navigator.clipboard.writeText(o.value);msg.textContent='已复制，请注意剪贴板同步'}catch{msg.textContent='复制受限，请显示后手动复制'}};
+derive('demo','github.com|alice|1').then(v=>{if(v!=='ygUAbHaYS9MAIE1HuXbh')throw Error();ready=true;g.disabled=false;msg.textContent='✓ 本地算法自检通过'}).catch(()=>msg.textContent='自检失败，请使用支持 Web Crypto 的 HTTPS 页面');
+</script></html>
